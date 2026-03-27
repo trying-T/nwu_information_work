@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}个人待办事项管理系统{% endblock %}</title>
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body class="planner-body">
+    <div class="planner-shell">
+        <aside class="planner-sidebar">
+            <div class="planner-sidebar__card">
+                <a href="{% url 'todo_app:todo_list' %}" class="brand-lockup">
+                    <span class="brand-lockup__seal"></span>
+                    <div>
+                        <strong>待办台账</strong>
+                        <span>Personal Planner Desk</span>
+                    </div>
+                </a>
+
+                <p class="sidebar-intro">把学习、工作和生活中的碎片事项整理成一张清楚、稳定、可执行的任务台账。</p>
+
+                <nav class="sidebar-nav">
+                    <a class="sidebar-nav__item {% if section == 'all' %}is-active{% endif %}" href="{% url 'todo_app:todo_list' %}">
+                        <i class="bi bi-house-door"></i>
+                        <span>任务总览</span>
+                    </a>
+                    <a class="sidebar-nav__item {% if section == 'completed' %}is-active{% endif %}" href="{% url 'todo_app:completed_list' %}">
+                        <i class="bi bi-check2-square"></i>
+                        <span>已完成任务</span>
+                    </a>
+                    <a class="sidebar-nav__item {% if section == 'overdue' %}is-active{% endif %}" href="{% url 'todo_app:overdue_list' %}">
+                        <i class="bi bi-exclamation-octagon"></i>
+                        <span>逾期任务</span>
+                    </a>
+                    <a class="sidebar-nav__item {% if section == 'categories' %}is-active{% endif %}" href="{% url 'todo_app:category_list' %}">
+                        <i class="bi bi-bookmarks"></i>
+                        <span>分类管理</span>
+                    </a>
+                </nav>
+
+                <div class="sidebar-footnote">
+                    <span class="sidebar-footnote__label">默认分类</span>
+                    <strong>学习 / 工作 / 生活 / 其他</strong>
+                </div>
+            </div>
+        </aside>
+
+        <main class="planner-main">
+            <header class="planner-topbar">
+                <div>
+                    <p class="planner-topbar__eyebrow">个人待办事项管理系统</p>
+                    <h1 class="planner-topbar__title">{% block header_title %}任务总览{% endblock %}</h1>
+                </div>
+                <div class="planner-topbar__actions">
+                    <span class="account-chip"><i class="bi bi-person-circle"></i> {{ request.user.username }}</span>
+                    <a class="action-btn action-btn--primary" href="{% url 'todo_app:todo_create' %}">
+                        <i class="bi bi-plus-lg"></i> 新增任务
+                    </a>
+                    <form action="{% url 'todo_app:logout' %}" method="post">
+                        {% csrf_token %}
+                        <button class="action-btn action-btn--ghost" type="submit">
+                            <i class="bi bi-box-arrow-right"></i> 退出
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} flash-stack__item mb-0">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

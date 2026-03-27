@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}个人待办事项管理系统{% endblock %}</title>
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body class="auth-body">
+    <main class="auth-frame">
+        <section class="auth-showcase">
+            <div class="auth-showcase__badge">课程设计 · 本地运行版</div>
+            <h1>{{ auth_title }}</h1>
+            <p>{{ auth_description }}</p>
+            <div class="auth-showcase__grid">
+                <article>
+                    <span>统一记录</span>
+                    <strong>任务、分类、进度一次整理</strong>
+                </article>
+                <article>
+                    <span>到期提醒</span>
+                    <strong>临期与逾期任务自动突出展示</strong>
+                </article>
+                <article>
+                    <span>轻量演示</span>
+                    <strong>Django + SQLite，答辩时更稳定</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-panel__card">
+                <a href="{% url 'todo_app:login' %}" class="brand-lockup brand-lockup--compact">
+                    <span class="brand-lockup__seal"></span>
+                    <div>
+                        <strong>待办台账</strong>
+                        <span>Personal Planner Desk</span>
+                    </div>
+                </a>
+
+                {% if messages %}
+                    <div class="flash-stack flash-stack--compact">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} flash-stack__item mb-0">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block auth_content %}{% endblock %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

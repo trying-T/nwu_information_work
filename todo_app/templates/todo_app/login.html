@@ -1,0 +1,33 @@
+{% extends 'todo_app/auth_base.html' %}
+
+{% block title %}登录 | 个人待办事项管理系统{% endblock %}
+
+{% block auth_content %}
+<div class="auth-copy">
+    <div class="auth-copy__eyebrow">登录</div>
+    <h2>进入你的任务台账</h2>
+    <p>继续查看任务清单、筛选状态、处理临期事项。</p>
+</div>
+
+<form method="post" class="auth-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="field-error mb-3">{{ form.non_field_errors|striptags }}</div>
+    {% endif %}
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div class="field-error">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    <button class="action-btn action-btn--primary action-btn--block" type="submit">登录系统</button>
+</form>
+
+<div class="auth-switch">
+    <span>还没有账号？</span>
+    <a href="{% url 'todo_app:register' %}">立即注册</a>
+</div>
+{% endblock %}

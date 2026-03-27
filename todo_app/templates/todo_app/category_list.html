@@ -1,0 +1,85 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}分类管理 | 个人待办事项管理系统{% endblock %}
+{% block header_title %}分类管理{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero dashboard-hero--compact">
+    <div class="dashboard-hero__main">
+        <span class="dashboard-hero__tag">分类台账</span>
+        <h2>维护你的分类结构</h2>
+        <p>默认分类已经提供，你也可以补充更适合自己习惯的任务分组。</p>
+    </div>
+    <div class="dashboard-hero__note">
+        <span>删除规则</span>
+        <strong>存在关联任务时不可直接删除</strong>
+        <p>先调整任务所属分类，再删除不再需要的条目。</p>
+    </div>
+</section>
+
+<section class="dashboard-grid dashboard-grid--categories">
+    <article class="panel-card">
+        <div class="panel-card__head">
+            <div>
+                <span class="panel-card__eyebrow">{% if editing_category %}编辑分类{% else %}新增分类{% endif %}</span>
+                <h3>{% if editing_category %}更新分类名称{% else %}创建新的任务分类{% endif %}</h3>
+            </div>
+        </div>
+        <form method="post" class="category-editor">
+            {% csrf_token %}
+            <label class="form-label">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="field-error">{{ form.name.errors|striptags }}</div>
+            {% endif %}
+            <div class="editor-grid__actions">
+                <button class="action-btn action-btn--primary" type="submit">
+                    <i class="bi bi-bookmark-plus"></i> {% if editing_category %}保存分类{% else %}创建分类{% endif %}
+                </button>
+                {% if editing_category %}
+                    <a class="action-btn action-btn--ghost" href="{% url 'todo_app:category_list' %}">
+                        <i class="bi bi-x-lg"></i> 取消编辑
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </article>
+
+    <article class="panel-card panel-card--wide">
+        <div class="panel-card__head">
+            <div>
+                <span class="panel-card__eyebrow">分类列表</span>
+                <h3>查看当前分类与任务数</h3>
+            </div>
+        </div>
+        <div class="category-ledger">
+            <div class="category-ledger__head">
+                <span>分类名称</span>
+                <span>任务数</span>
+                <span>创建时间</span>
+                <span>操作</span>
+            </div>
+            {% for category in categories %}
+                <div class="category-ledger__row">
+                    <strong>{{ category.name }}</strong>
+                    <span>{{ category.todo_count }}</span>
+                    <span>{{ category.created_at|date:"Y-m-d" }}</span>
+                    <div class="category-ledger__actions">
+                        <a class="action-btn action-btn--ghost action-btn--small" href="{% url 'todo_app:category_edit' category.pk %}">
+                            <i class="bi bi-pencil"></i> 编辑
+                        </a>
+                        <form action="{% url 'todo_app:category_delete' category.pk %}" method="post" data-confirm="确认删除这个分类吗？">
+                            {% csrf_token %}
+                            <button class="action-btn action-btn--danger action-btn--small" type="submit">
+                                <i class="bi bi-trash3"></i> 删除
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="list-note__empty">当前没有分类数据。</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

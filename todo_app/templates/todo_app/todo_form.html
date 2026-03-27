@@ -1,0 +1,69 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}{{ page_title }} | 个人待办事项管理系统{% endblock %}
+{% block header_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero dashboard-hero--compact">
+    <div class="dashboard-hero__main">
+        <span class="dashboard-hero__tag">任务编辑</span>
+        <h2>{{ page_title }}</h2>
+        <p>{{ page_description }}</p>
+    </div>
+    <div class="dashboard-hero__note">
+        <span>填写建议</span>
+        <strong>先定标题，再补分类与时间</strong>
+        <p>这样后续筛选、排序和统计都会更准确。</p>
+    </div>
+</section>
+
+<section class="panel-card">
+    <div class="panel-card__head">
+        <div>
+            <span class="panel-card__eyebrow">表单</span>
+            <h3>完善任务信息</h3>
+        </div>
+    </div>
+    <form method="post" class="editor-grid">
+        {% csrf_token %}
+        <div class="editor-grid__wide">
+            <label class="form-label">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="field-error">{{ form.title.errors|striptags }}</div>{% endif %}
+        </div>
+        <div>
+            <label class="form-label">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% if form.category.errors %}<div class="field-error">{{ form.category.errors|striptags }}</div>{% endif %}
+        </div>
+        <div>
+            <label class="form-label">{{ form.priority.label }}</label>
+            {{ form.priority }}
+            {% if form.priority.errors %}<div class="field-error">{{ form.priority.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="editor-grid__wide">
+            <label class="form-label">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="field-error">{{ form.description.errors|striptags }}</div>{% endif %}
+        </div>
+        <div>
+            <label class="form-label">{{ form.deadline.label }}</label>
+            {{ form.deadline }}
+            {% if form.deadline.errors %}<div class="field-error">{{ form.deadline.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="editor-grid__wide">
+            <label class="form-label">{{ form.remark.label }}</label>
+            {{ form.remark }}
+            {% if form.remark.errors %}<div class="field-error">{{ form.remark.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="editor-grid__actions">
+            <button class="action-btn action-btn--primary" type="submit">
+                <i class="bi bi-floppy"></i> {{ submit_label }}
+            </button>
+            <a class="action-btn action-btn--ghost" href="{% url 'todo_app:todo_list' %}">
+                <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/
+.venv/
+.venv313/
+.runtime_venv/
+.runtime_venv_setup.log
+.tmp/
+.pip-cache/
+.vendor/

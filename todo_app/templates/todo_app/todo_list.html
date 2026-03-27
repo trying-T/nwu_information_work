@@ -1,0 +1,150 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}{{ page_title }} | 个人待办事项管理系统{% endblock %}
+{% block header_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+    <div class="dashboard-hero__main">
+        <span class="dashboard-hero__tag">{{ page_kicker }}</span>
+        <h2>{{ page_title }}</h2>
+        <p>{{ page_description }}</p>
+    </div>
+    <div class="dashboard-hero__note">
+        <span>默认分类</span>
+        <strong>{{ default_category_names }}</strong>
+        <p>先筛选，再处理，再复盘，让任务不再散落在多个地方。</p>
+    </div>
+</section>
+
+<section class="summary-strip">
+    <article class="summary-card">
+        <span>总任务数</span>
+        <strong>{{ total_count }}</strong>
+        <small>当前系统中已记录的全部事项</small>
+    </article>
+    <article class="summary-card">
+        <span>未完成</span>
+        <strong>{{ pending_count }}</strong>
+        <small>今天仍需推进的任务数</small>
+    </article>
+    <article class="summary-card">
+        <span>已完成</span>
+        <strong>{{ completed_count }}</strong>
+        <small>已经顺利收尾的任务数</small>
+    </article>
+    <article class="summary-card summary-card--accent">
+        <span>完成率</span>
+        <strong>{{ completion_rate }}%</strong>
+        <small>按已完成任务 / 总任务数计算</small>
+    </article>
+    <article class="summary-card summary-card--danger">
+        <span>已逾期</span>
+        <strong>{{ overdue_count }}</strong>
+        <small>建议优先清理的风险事项</small>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel-card panel-card--wide">
+        <div class="panel-card__head">
+            <div>
+                <span class="panel-card__eyebrow">筛选台</span>
+                <h3>搜索与筛选</h3>
+            </div>
+            <p>把标题、分类、状态、优先级和排序放到同一个操作区，减少来回切换。</p>
+        </div>
+        <form method="get" class="filter-board">
+            <div>
+                <label class="form-label">{{ filter_form.keyword.label }}</label>
+                {{ filter_form.keyword }}
+            </div>
+            <div>
+                <label class="form-label">{{ filter_form.category.label }}</label>
+                {{ filter_form.category }}
+            </div>
+            <div>
+                <label class="form-label">{{ filter_form.status.label }}</label>
+                {{ filter_form.status }}
+            </div>
+            <div>
+                <label class="form-label">{{ filter_form.priority.label }}</label>
+                {{ filter_form.priority }}
+            </div>
+            <div>
+                <label class="form-label">{{ filter_form.sort.label }}</label>
+                {{ filter_form.sort }}
+            </div>
+            <div class="filter-board__actions">
+                <button class="action-btn action-btn--primary" type="submit">
+                    <i class="bi bi-funnel"></i> 应用筛选
+                </button>
+                <a class="action-btn action-btn--ghost" href="{% if section == 'completed' %}{% url 'todo_app:completed_list' %}{% elif section == 'overdue' %}{% url 'todo_app:overdue_list' %}{% else %}{% url 'todo_app:todo_list' %}{% endif %}">
+                    <i class="bi bi-arrow-clockwise"></i> 重置
+                </a>
+            </div>
+        </form>
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-card__head">
+            <div>
+                <span class="panel-card__eyebrow">提醒</span>
+                <h3>24 小时内到期</h3>
+            </div>
+        </div>
+        <div class="list-note">
+            {% for todo in upcoming_todos %}
+                <div class="list-note__item">
+                    <div>
+                        <strong>{{ todo.title }}</strong>
+                        <span>{{ todo.category.name }} · {{ todo.deadline|date:"m-d H:i" }}</span>
+                    </div>
+                    <span class="badge {{ todo.priority_badge_class }}">{{ todo.priority_label }}</span>
+                </div>
+            {% empty %}
+                <div class="list-note__empty">目前没有 24 小时内到期的任务。</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel-card">
+        <div class="panel-card__head">
+            <div>
+                <span class="panel-card__eyebrow">分类统计</span>
+                <h3>任务分布</h3>
+            </div>
+        </div>
+        <div class="progress-board">
+            {% for item in category_stats %}
+                <div class="progress-board__item">
+                    <div class="progress-board__label">
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.count }} 项</span>
+                    </div>
+                    <div class="progress planner-progress">
+                        <div class="progress-bar" role="progressbar" style="width: {{ item.percentage }}%"></div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="list-note__empty">当前还没有可统计的分类数据。</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="panel-card">
+    <div class="panel-card__head panel-card__head--row">
+        <div>
+            <span class="panel-card__eyebrow">任务清单</span>
+            <h3>按优先级和状态推进今天的计划</h3>
+        </div>
+        <div class="section-switcher">
+            <a class="{% if section == 'all' %}is-active{% endif %}" href="{% url 'todo_app:todo_list' %}">全部</a>
+            <a class="{% if section == 'completed' %}is-active{% endif %}" href="{% url 'todo_app:completed_list' %}">已完成</a>
+            <a class="{% if section == 'overdue' %}is-active{% endif %}" href="{% url 'todo_app:overdue_list' %}">已逾期</a>
+        </div>
+    </div>
+    {% include 'todo_app/partials/todo_table.html' %}
+</section>
+{% endblock %}
